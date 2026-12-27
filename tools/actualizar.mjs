@@ -104,7 +104,7 @@ ${await novedades(desde)}
 ## Final del registro
 
 \`\`\`
-${registro.replace(/\x1b\[[\d;]*m/g, "").split("\n").slice(-60).join("\n")}
+${registro.replace(/\x1b\[[\d;]*m/g, "").split("\n").filter((l) => l.trim() && !l.startsWith("[hyperframes]")).slice(-60).join("\n")}
 \`\`\`
 `);
 }
