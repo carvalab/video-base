@@ -30,4 +30,6 @@ Común a toda escena: `id`, `tipo`, `voz`, `cola` (silencio final, s), `transici
 - Los *components* se adaptan al formato y a la duración. Muchos *blocks* duran 10-25 s fijos: si la escena es más
   corta, el render se detiene en vez de cortarlos (`recortar: true` lo permite).
 - Texto pequeño: sube `zoom` (crece desde el centro). Mira los dos formatos.
+- El chequeo propio (`tools/revisar.mjs`) no ve el texto de dentro del item: lee los avisos `outside_safe_zone` y
+  `text_below_floor` de HyperFrames que salen en el borrador, y corrígelos.
 - Los fragmentos para pegar (sin línea de tiempo propia) no se pueden montar.

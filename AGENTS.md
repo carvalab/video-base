@@ -17,7 +17,7 @@ No reinventes la rueda. Antes de escribir un efecto, transición, rótulo, gráf
 2. Si sirve, **móntalo sin escribir código**: una escena `"tipo": "bloque", "props": { "item": "<nombre>" }`
    (props en `docs/ESCENAS.md`). Prefiere los *components*: se adaptan a 9:16, 16:9 y a la duración de la escena.
    Los *blocks* suelen ser de un solo formato, con duración fija y texto en inglés. Pon tu texto en `variables` y
-   mira los dos formatos; si no alcanza, adapta su código en `motor/capacidades/`.
+   mira los dos formatos y lee los avisos de HyperFrames (el chequeo propio no ve dentro del item); si no alcanza, adapta su código en `motor/capacidades/`.
 3. Escribe algo propio solo si nada sirve, y anota en `SPEC.md` qué buscaste. Guía: `docs/TRAMPAS.md`.
 
 El catálogo no hay que mantenerlo: se refresca solo cada 24 h y `add` baja lo último del repo oficial. Lo ya
