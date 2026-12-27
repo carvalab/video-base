@@ -59,7 +59,7 @@ try {
           for (let e = el; e && e !== document.body; e = e.parentElement) { const c = getComputedStyle(e); if (c.display === "none" || c.visibility === "hidden") return []; op *= +c.opacity; }
           const b = el.getBoundingClientRect();
           el.__id ??= (window.__n = (window.__n || 0) + 1);
-          return op >= 0.95 && b.width && b.bottom > 0 && b.right > 0 && b.top < innerHeight && b.left < innerWidth ? [[el.__id, texto.slice(0, 40)]] : [];
+          return op >= 0.95 && b.width && b.bottom > 0 && b.right > 0 && b.top < innerHeight && b.left < innerWidth ? [[el.__id, texto]] : [];
         });
       }, [t, s.id]);
       for (const [id, texto] of ahora) {
@@ -70,7 +70,7 @@ try {
     }
   for (const v of visto.values()) {
     const palabras = v.texto.split(/\s+/).length, minimo = palabras <= 3 ? 0.8 : Math.max(1.2, palabras * 0.3);
-    if (v.dura < minimo - 0.01) fallos.add(`${formato} ${v.s} «${v.texto}»: se ve ${v.dura.toFixed(1)} s, no da tiempo a leerlo (mín. ${minimo.toFixed(1)})`);
+    if (v.dura < minimo - 0.01) fallos.add(`${formato} ${v.s} «${v.texto.slice(0, 40)}»: se ve ${v.dura.toFixed(1)} s, no da tiempo a leerlo (mín. ${minimo.toFixed(1)})`);
   }
 } finally {
   await browser.close();

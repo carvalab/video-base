@@ -15,6 +15,6 @@ CAPACIDADES.cierre = (c) => {
     }
     V.pop(preg, t, c.palabra(0));
     V.pop(cta, t, c.palabra(-1) + 0.4);
-    creditos.style.opacity = String(V.seg(t, c.palabra(0) + 0.3, c.palabra(0) + 0.7));
+    creditos.style.opacity = String(V.seg(t, 0.1, 0.4)); // on from the start: long lines need the time
   };
 };

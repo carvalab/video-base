@@ -7,6 +7,7 @@ import { join } from "node:path";
 import { tmpdir } from "node:os";
 import "../motor/compartido.js";
 import { reglas } from "../tools/lib/reglas.mjs";
+import { subtitulos } from "../tools/lib/guion.mjs";
 import { RAIZ, ffmpeg } from "../tools/lib/comun.mjs";
 
 const tmp = mkdtempSync(join(tmpdir(), "chequeos-"));
@@ -31,3 +32,7 @@ function imagen(fuente) {
 test("pantalla vacía", () => assert.match(imagen("color=c=0x0b0b10:s=320x568:r=30").stdout, /pantalla vacía/));
 test("imagen congelada", () => assert.match(imagen("color=c=white:s=320x568:r=30").stdout, /congelada/));
 test("imagen sana pasa", () => assert.equal(imagen("testsrc2=s=320x568:r=30").status, 0));
+test("ninguna palabra queda sola en los subtítulos", () => {
+  const g = subtitulos([{ inicio: 0, dur: 9, subtitulos: true, palabras: palabras("caben unas siete Ciudades de México.") }], 22);
+  assert.ok(g.every((x) => x.palabras.length > 1), JSON.stringify(g.map((x) => x.palabras.map((w) => w.t))));
+});

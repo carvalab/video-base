@@ -49,8 +49,12 @@ export function armar(dir, guion, formato) {
     copyFileSync(origen, join(out, "assets", nombre));
     return "assets/" + nombre;
   };
-  const etiqueta = (s, i, src) =>
-    `<video id="v-${s.id}-${i}" class="clip" src="${src}" muted playsinline data-start="${s.inicio}" data-duration="${s.dur}" data-track-index="${10 + i}" data-layout-allow-overflow></video>`;
+  // a wipe uncovers the previous scene, so that one stays on a little longer (on alternate tracks)
+  const extra = (n) => (escenas[n + 1]?.transicion === "barrido" ? 0.35 : 0);
+  const etiqueta = (s, i, src) => {
+    const n = escenas.indexOf(s);
+    return `<video id="v-${s.id}-${i}" class="clip" src="${src}" muted playsinline data-start="${s.inicio}" data-duration="${+(s.dur + extra(n)).toFixed(3)}" data-track-index="${10 + i + (n % 2) * 20}" data-layout-allow-overflow></video>`;
+  };
 
   const cuerpo = escenas.map((s) => {
     // a scene may adjust its props for one format: "props": { ..., "horizontal": { "foto": "…" } }
@@ -58,12 +62,13 @@ export function armar(dir, guion, formato) {
     s.original = { ...comunes, ...{ vertical, horizontal }[formato] };
     const props = structuredClone(s.original);
     let medios = "";
-    if (s.tipo === "clip") medios = etiqueta(s, 0, copiar(video(cache, ruta(dir, props.video), s.dur, F.W))), delete props.video;
-    if (s.tipo === "muro") medios = props.videos.map((v, i) => etiqueta(s, i, copiar(video(cache, ruta(dir, v), s.dur, 480)))).join(""), delete props.videos;
+    const largo = +(s.dur + extra(escenas.indexOf(s))).toFixed(3);
+    if (s.tipo === "clip") props.imagen = IMAGEN.test(props.video), medios = etiqueta(s, 0, copiar(video(cache, ruta(dir, props.video), largo, F.W))), delete props.video;
+    if (s.tipo === "muro") medios = props.videos.map((v, i) => etiqueta(s, i, copiar(video(cache, ruta(dir, v), largo, 480)))).join(""), delete props.videos;
     if (s.tipo === "mapa") {
-      const clave = sha(JSON.stringify([props.desde, props.destino, props.zoom, s.dur, formato]));
+      const clave = sha(JSON.stringify([props.desde, props.destino, props.zoom, largo, formato]));
       const f = join(cache, `mapa-${clave}.mp4`);
-      if (!existsSync(f)) correr("node", [join(RAIZ, "tools/mapa.mjs"), f, String(F.W), String(F.H), String(s.dur), JSON.stringify(props)]);
+      if (!existsSync(f)) correr("node", [join(RAIZ, "tools/mapa.mjs"), f, String(F.W), String(F.H), String(largo), JSON.stringify(props)]);
       medios = etiqueta(s, 0, copiar(f));
       props.credito ??= "Imágenes: Esri, Maxar, Earthstar Geographics";
     }

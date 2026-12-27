@@ -3,7 +3,7 @@
 import { existsSync, mkdirSync, copyFileSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { spawnSync, execFileSync } from "node:child_process";
-import { RAIZ, HF, VERSIONES, leer, escribir, correr, ffmpeg, entorno, hayNvidia, salir } from "./lib/comun.mjs";
+import { RAIZ, HF, VERSIONES, leer, escribir, correr, ffmpeg, entorno, hayNvidia, salir, fuentes } from "./lib/comun.mjs";
 import { carpeta, tiempos } from "./lib/guion.mjs";
 import { armar } from "./lib/armar.mjs";
 import { reglas } from "./lib/reglas.mjs";
@@ -59,8 +59,9 @@ function render(formato, calidad, out) {
 
 // Cover frames and the text to paste when publishing: credits come from the licence list, so none is lost.
 function publicar(hechos) {
-  const fuentes = leer(join(RAIZ, "assets/FUENTES.json")), usado = JSON.stringify(guion);
-  const creditos = fuentes.filter((f) => usado.includes(f.archivo) && !f.licencia.startsWith("CC0")).map((f) => `${f.autor}, ${f.licencia}: ${f.pagina}`);
+  const usado = JSON.stringify(guion);
+  const creditos = [...new Set(fuentes(dir).filter((f) => usado.includes(f.archivo) && !f.licencia.startsWith("CC0")).map((f) => `${f.autor}, ${f.licencia}: ${f.pagina}`))];
+  if (guion.escenas.some((e) => e.tipo === "mapa")) creditos.push("Imágenes satelitales: Esri, Maxar, Earthstar Geographics");
   for (const f of hechos) {
     const datos = leer(join(dir, `.cache/tiempos-${f}.json`)), p = datos.escenas[0];
     // the hook once it has resolved, as the cover

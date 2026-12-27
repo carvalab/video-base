@@ -108,15 +108,22 @@ export function subtitulos(escenas, maxLetras) {
   const grupos = [];
   for (const sc of escenas) {
     if (!sc.subtitulos) continue;
-    let g = [];
+    let frase = [];
     sc.palabras.forEach((w, i) => {
-      g.push({ t: w.t, s: +(sc.inicio + w.s).toFixed(3), e: +(sc.inicio + w.e).toFixed(3) });
-      const sig = sc.palabras[i + 1], largo = g.map((x) => x.t).join(" ").length;
-      if (!sig || /[.:?!;,]$/.test(w.t) || g.length === 4 || largo + sig.t.length > maxLetras) {
-        const fin = sig ? sc.inicio + sig.s : sc.inicio + sc.dur;
-        grupos.push({ s: g[0].s, e: +Math.min(fin, g.at(-1).e + 0.4).toFixed(3), palabras: g });
-        g = [];
+      frase.push({ t: w.t, s: +(sc.inicio + w.s).toFixed(3), e: +(sc.inicio + w.e).toFixed(3) });
+      const sig = sc.palabras[i + 1];
+      if (sig && !/[.:?!;,]$/.test(w.t)) return;
+      // split the phrase into even groups, so no word is left alone at the end
+      let partes;
+      for (let k = Math.ceil(frase.length / 4); k <= frase.length; k++) {
+        partes = Array.from({ length: k }, (_, n) => frase.slice(Math.round((n * frase.length) / k), Math.round(((n + 1) * frase.length) / k)));
+        if (partes.every((g) => g.length === 1 || g.map((x) => x.t).join(" ").length <= maxLetras)) break;
       }
+      partes.forEach((g, n) => {
+        const fin = partes[n + 1]?.[0].s ?? (sig ? sc.inicio + sig.s : sc.inicio + sc.dur);
+        grupos.push({ s: g[0].s, e: +Math.min(fin, g.at(-1).e + 0.4).toFixed(3), palabras: g });
+      });
+      frase = [];
     });
   }
   return grupos;

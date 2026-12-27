@@ -73,8 +73,10 @@ window.arrancar = function (D) {
   function pintar(t) {
     ahora = t;
     let f = 0;
-    for (const p of pintores) {
-      const dentro = t >= p.s.inicio && t < p.s.inicio + p.s.dur + (p === pintores.at(-1) ? 1 : 0);
+    for (const [n, p] of pintores.entries()) {
+      // the last scene holds its final frame; a scene about to be wiped stays underneath
+      const sobra = n === pintores.length - 1 ? 1 : pintores[n + 1].s.transicion === "barrido" ? 0.35 : 0;
+      const dentro = t >= p.s.inicio && t < p.s.inicio + p.s.dur + sobra;
       p.el.style.visibility = dentro ? "visible" : "hidden";
       if (!dentro) continue;
       const u = t - p.s.inicio;

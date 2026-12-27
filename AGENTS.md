@@ -22,7 +22,7 @@ Sigue este orden y no saltes pasos.
 2. **Spec**: llena `videos/<nombre>/SPEC.md` preguntando a la persona, máximo 2 preguntas por turno.
    **Espera su aprobación.**
 3. **Guion**: escribe `guion.json`. Las escenas disponibles y sus `props` están en
-   `videos/catalogo/guion.json`; el código, en `motor/capacidades/`.
+   `docs/ESCENAS.md` y en `videos/catalogo/guion.json`.
 4. **Storyboard**: `npm run video -- storyboard <nombre>`. Enséñale `STORYBOARD.md`.
 5. **Borrador**: `npm run video -- borrador <nombre>`. Mira cuadros del mp4 (ffmpeg), no solo los chequeos.
 6. **Render**: `npm run video -- render <nombre>` (deja también portada y `publicar.txt`).
@@ -39,7 +39,9 @@ En el spec, rechaza adjetivos vagos («que se vea pro»): pide un ejemplo o un d
 ## Reglas
 
 - Solo se afirma lo que se comprobó; los números llevan fuente.
-- Material real, con su autor y licencia en `assets/FUENTES.json`. El material propio va en `assets/propios/`.
+- Material real. Las fotos y videos de un video van en `videos/<nombre>/assets/` y cada uno se anota en
+  `videos/<nombre>/FUENTES.json` (`[{"archivo":"assets/x.jpg","autor":"…","licencia":"…","pagina":"…"}]`).
+  El material propio de la persona va en `assets/propios/`. Con CC BY-SA, avisa que obliga a compartir igual.
 - Los créditos van en el cierre y en la descripción.
 - La voz usa el servicio de Microsoft por una vía no oficial (edge-tts): puede fallar o cambiar.
   Se cambia en `voz` del guion y en `tools/voz.py`. Avisa que es voz sintética.

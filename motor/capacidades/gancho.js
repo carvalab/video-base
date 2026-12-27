@@ -1,6 +1,6 @@
-// The dullest slide possible, then it shatters on word `romperEn` and the answer lands.
+// The dullest slide possible (or your picture, `imagen`), then it shatters on word `romperEn` and the answer lands.
 CAPACIDADES.gancho = (c) => {
-  const { W, H } = c, p = c.props, fondo = p.fondo && V.img(p.fondo);
+  const { W, H } = c, p = c.props, fondo = p.fondo && V.img(p.fondo), imagen = p.imagen && V.img(p.imagen);
   const cv = c.lienzo(), cx = cv.getContext("2d");
   const off = document.createElement("canvas"); off.width = W; off.height = H;
   const o = off.getContext("2d");
@@ -10,6 +10,11 @@ CAPACIDADES.gancho = (c) => {
   function lamina(t) {
     o.fillStyle = "#b9bcc0"; o.fillRect(0, 0, W, H);
     const bw = c.vertical ? 960 : 1400, bh = c.vertical ? 760 : 640, x = (W - bw) / 2, y = c.zona.y + 260 * u;
+    if (imagen) {
+      o.save(); const z = 1 + 0.04 * t; o.translate(W / 2, H / 2); o.scale(z, z); o.translate(-W / 2, -H / 2);
+      if (imagen.complete && imagen.naturalWidth) V.cubrir(o, imagen, W, H);
+      o.restore();
+    } else {
     o.save(); const k = 0.97 + 0.05 * t; o.translate(W / 2, y + bh / 2); o.scale(k, k); o.translate(-W / 2, -y - bh / 2);
     o.fillStyle = "#fff"; o.fillRect(x, y, bw, bh);
     o.fillStyle = "#1f3864"; o.fillRect(x, y, bw, 150);
@@ -17,9 +22,11 @@ CAPACIDADES.gancho = (c) => {
     o.fillStyle = "#444"; o.font = '400 40px "Inter"';
     (p.vinetas || ["Sinergias operativas", "Optimización de procesos", "Hoja de ruta", "Próximos pasos"]).forEach((s, i) => o.fillText("• " + s, x + 50, y + 260 + i * 72));
     o.restore();
+    }
     o.textAlign = "center"; o.font = '400 120px "Anton"';
+    o.shadowColor = imagen ? "rgba(0,0,0,.85)" : "transparent"; o.shadowBlur = imagen ? 30 : 0;
     const lineas = p.pregunta.split("|");
-    lineas.forEach((s, i) => { o.fillStyle = i ? "#c22d12" : "#14161c"; o.fillText(s, c.zona.x + c.zona.w / 2, c.zona.y + 90 * u + i * 140 * u, c.zona.w * 0.9); });
+    lineas.forEach((s, i) => { o.fillStyle = imagen ? (i ? "#ffd23f" : "#fff") : i ? "#c22d12" : "#14161c"; o.fillText(s, c.zona.x + c.zona.w / 2, c.zona.y + 90 * u + i * 140 * u, c.zona.w * 0.9); });
   }
   const r = V.rnd(11), COLS = c.vertical ? 6 : 10, FIL = c.vertical ? 10 : 6, P = [], trozos = [];
   for (let j = 0; j <= FIL; j++) { P.push([]); for (let i = 0; i <= COLS; i++) {

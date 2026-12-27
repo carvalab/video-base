@@ -30,7 +30,7 @@
       "props": { "titulo": "MURO", "en": "videos", "videos": ["assets/demo/illimani.mp4", "assets/demo/mandelbrot.mp4", "assets/demo/llama.mp4", "assets/demo/vida.mp4", "assets/demo/degradado.mp4", "assets/demo/automata.mp4"] } },
     { "id": "clip", "tipo": "clip", "voz": "Y material real, o una grabación de tu pantalla.", "cola": 0.7, "transicion": "flash",
       "props": { "video": "assets/demo/llama.mp4", "etiqueta": "MATERIAL REAL", "en": "material", "horizontal": { "video": "assets/demo/llama-ancha.mp4" } } },
-    { "id": "cierre", "tipo": "cierre", "voz": "¿Qué quieres hacer ahora?", "subtitulos": false, "cola": 4.8,
+    { "id": "cierre", "tipo": "cierre", "voz": "¿Qué quieres hacer ahora?", "subtitulos": false, "cola": 6,
       "props": { "texto": "¿QUÉ QUIERES|HACER AHORA?", "accion": "ESCRIBE UN GUION", "fondo": "assets/img/illimani.jpg",
         "creditos": ["Música: «Red Moonlight», Pokki DJ, CC BY 3.0", "Foto Illimani: Antonee Lens, CC BY 4.0", "Foto llama: gvillalobos13, CC0", "Voz sintética (Microsoft)"] } }
   ]

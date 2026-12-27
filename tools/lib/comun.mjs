@@ -9,6 +9,8 @@ export const VERSIONES = JSON.parse(readFileSync(join(RAIZ, "VERSIONES.json"), "
 export const HF = join(RAIZ, "node_modules/.bin/hyperframes");
 export const sha = (s) => createHash("sha256").update(s).digest("hex").slice(0, 16);
 export const leer = (f) => JSON.parse(readFileSync(f, "utf8"));
+// shared assets are listed in assets/FUENTES.json, a video's own in videos/<name>/FUENTES.json
+export const fuentes = (dir) => [join(RAIZ, "assets"), dir].map((d) => join(d, "FUENTES.json")).filter(existsSync).flatMap(leer);
 export const escribir = (f, s) => (mkdirSync(dirname(f), { recursive: true }), writeFileSync(f, s));
 
 export const hayNvidia = () => spawnSync("nvidia-smi", ["-L"]).status === 0 && !process.env.SIN_GPU;

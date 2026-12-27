@@ -1,7 +1,7 @@
 // Every past correction that can be checked before rendering. See docs/CORRECCIONES.md.
 import { join } from "node:path";
 import { indice, ruta } from "./guion.mjs";
-import { RAIZ, leer } from "./comun.mjs";
+import { RAIZ, leer, fuentes } from "./comun.mjs";
 
 // phrases that say nothing and sound machine-written
 const RELLENO = ["en el mundo actual", "en la era", "sin lugar a dudas", "sumérgete", "revoluciona", "al siguiente nivel", "desbloquea", "potencia tu", "no es solo", "en este video", "¿alguna vez te has preguntado"];
@@ -33,8 +33,8 @@ export function reglas(dir, guion, escenas, total) {
   if (ppm < 90) avisos.push(`voz a ${ppm.toFixed(0)} palabras/min: ritmo lento`);
   if (guion.musica) ruta(dir, guion.musica.archivo);
   // nothing from the shared assets without a recorded source and licence
-  const anotados = new Set(leer(join(RAIZ, "assets/FUENTES.json")).map((f) => f.archivo));
+  const anotados = new Set(fuentes(dir).map((f) => f.archivo));
   const usados = JSON.stringify([guion.musica, escenas.map((s) => s.original)]).match(/assets\/(?!demo\/)[^"]+\.\w+/g) || [];
-  for (const u of new Set(usados)) if (!anotados.has(u) && !u.startsWith("assets/propios/")) errores.push(`${u}: falta en assets/FUENTES.json (autor, licencia, página)`);
+  for (const u of new Set(usados)) if (!anotados.has(u) && !u.startsWith("assets/propios/")) errores.push(`${u}: falta en FUENTES.json (autor, licencia, página)`);
   return { errores, avisos };
 }
