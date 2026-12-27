@@ -1,4 +1,5 @@
 // Scenes + format → a plain HyperFrames project in videos/<name>/build/<format>/.
+import { buildSync } from "esbuild";
 import { existsSync, copyFileSync, mkdirSync, rmSync, readdirSync, readFileSync } from "node:fs";
 import { join, extname } from "node:path";
 import { RAIZ, sha, escribir, ffmpeg, correr, salir } from "./comun.mjs";
@@ -29,13 +30,15 @@ export function armar(dir, guion, formato) {
 
   const nm = join(RAIZ, "node_modules");
   const vendor = {
-    "gsap.js": "gsap/dist/gsap.min.js", "three.js": "three/build/three.min.js",
-    "anton.woff2": "@fontsource/anton/files/anton-latin-400-normal.woff2",
+    "gsap.js": "gsap/dist/gsap.min.js", "anton.woff2": "@fontsource/anton/files/anton-latin-400-normal.woff2",
     "inter-400.woff2": "@fontsource/inter/files/inter-latin-400-normal.woff2",
     "inter-900.woff2": "@fontsource/inter/files/inter-latin-900-normal.woff2",
     "mono.woff2": "@fontsource/jetbrains-mono/files/jetbrains-mono-latin-400-normal.woff2",
   };
   for (const [a, b] of Object.entries(vendor)) copyFileSync(join(nm, b), join(out, "vendor", a));
+  // three.js only ships ES modules now; the motor uses plain scripts, so bundle it into a global
+  if (escenas.some((s) => s.tipo === "telefono"))
+    buildSync({ entryPoints: [join(nm, "three/build/three.module.js")], bundle: true, minify: true, format: "iife", globalName: "THREE", outfile: join(out, "vendor/three.min.js") });
   const usados = [...new Set(escenas.map((s) => s.tipo))];
   for (const t of usados) if (!existsSync(join(RAIZ, `motor/capacidades/${t}.js`))) salir(`no hay capacidad "${t}"`);
   const scripts = ["formatos", "compartido", "base"].map((n) => `motor/${n}.js`).concat(usados.map((t) => `motor/capacidades/${t}.js`));
@@ -98,7 +101,7 @@ export function armar(dir, guion, formato) {
   };
   mezcla(dir, guion, escenas, total, join(out, "assets/mix.wav"));
   rmSync(join(out, "assets/mix.wav.pre.wav"), { force: true });
-  const tres = usados.includes("telefono") ? '<script src="vendor/three.js"></script>\n' : "";
+  const tres = usados.includes("telefono") ? '<script src="vendor/three.min.js"></script>\n' : "";
   escribir(join(out, "index.html"), `<!doctype html>
 <html lang="${guion.idioma || "es"}">
 <head>

@@ -5,6 +5,8 @@ import { join } from "node:path";
 import { createHash } from "node:crypto";
 import { RAIZ, HF, VERSIONES, leer, correr, ffmpeg, salir } from "./lib/comun.mjs";
 
+// The free core set of `hyperframes skills update`, but inside the project (that command installs for the whole
+// user). Left out on purpose: reverse-any-video and style-sampling, which need a paid HyperFrames Pro plan.
 const SKILLS = ["hyperframes", "hyperframes-cli", "hyperframes-registry", "media-use"];
 const tag = "v" + VERSIONES.hyperframes, destino = join(RAIZ, ".agents/skills"), marca = join(destino, ".version");
 

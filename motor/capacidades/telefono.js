@@ -4,11 +4,11 @@ CAPACIDADES.telefono = (c) => {
   const { W, H } = c, p = c.props;
   const cv = c.lienzo();
   const r = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: true, preserveDrawingBuffer: true });
-  r.setSize(W, H, false); r.outputEncoding = THREE.sRGBEncoding;
+  r.setSize(W, H, false); r.outputColorSpace = THREE.SRGBColorSpace;
   const escena = new THREE.Scene(), cam = new THREE.PerspectiveCamera(30, W / H, 0.1, 100);
   cam.position.z = c.vertical ? 15 : 13;
-  escena.add(new THREE.HemisphereLight(0xffffff, 0x303048, 1.1));
-  const luz = new THREE.DirectionalLight(0xff6a4d, 1.6); luz.position.set(-5, 1, 3); escena.add(luz);
+  escena.add(new THREE.HemisphereLight(0xffffff, 0x303048, 1.1 * Math.PI));
+  const luz = new THREE.DirectionalLight(0xff6a4d, 1.6 * Math.PI); luz.position.set(-5, 1, 3); escena.add(luz);
   const redondeado = (w, h, rad) => {
     const s = new THREE.Shape(), x = -w / 2, y = -h / 2;
     s.moveTo(x + rad, y); s.lineTo(x + w - rad, y); s.quadraticCurveTo(x + w, y, x + w, y + rad);
@@ -22,7 +22,7 @@ CAPACIDADES.telefono = (c) => {
   cuerpo.translate(0, 0, -0.12);
   grupo.add(new THREE.Mesh(cuerpo, new THREE.MeshStandardMaterial({ color: 0x8b8f99, metalness: 0.6, roughness: 0.35 })));
   const tela = document.createElement("canvas"); tela.width = 540; tela.height = 1140;
-  const tx = tela.getContext("2d"), textura = new THREE.CanvasTexture(tela); textura.encoding = THREE.sRGBEncoding;
+  const tx = tela.getContext("2d"), textura = new THREE.CanvasTexture(tela); textura.colorSpace = THREE.SRGBColorSpace;
   const pantalla = new THREE.ShapeGeometry(redondeado(2.25, 4.7, 0.28), 24);
   const pos = pantalla.attributes.position, uv = pantalla.attributes.uv;
   for (let i = 0; i < pos.count; i++) uv.setXY(i, pos.getX(i) / 2.25 + 0.5, pos.getY(i) / 4.7 + 0.5);

@@ -22,7 +22,9 @@ Las skills de HyperFrames (`.agents/skills`) enseñan el oficio. Donde choquen c
 
 - El video vive en `videos/<nombre>/` (ahí van `SPEC.md` y `guion.json`), no en `index.html` ni con
   `hyperframes init`. Se trabaja con `npm run video`.
-- No ejecutes `skills update`, `upgrade` ni `npm update`, e ignora el aviso «skills out of date or missing»:
+- Las skills ya vienen con `npm run preparar`, dentro del proyecto y de la misma versión que el CLI. Faltan a
+  propósito `reverse-any-video` y `style-sampling`: son de pago (HyperFrames Pro).
+- No ejecutes `skills add`, `skills update`, `upgrade` ni `npm update`, e ignora el aviso «skills out of date or missing»:
   las versiones las llevan `preparar` y `actualizar`.
 - No envíes notas de uso ni reportes (`events`, `feedback`), no inicies sesión en HeyGen y no uses nada de pago
   sin permiso.
