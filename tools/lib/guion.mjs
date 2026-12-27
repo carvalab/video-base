@@ -53,14 +53,20 @@ export function voces(dir, guion) {
     const dicho = tokens.map((t) => t.dicho).join(" ");
     let origen = null;
     if (proveedor === "archivos" && tokens.length) origen = ["mp3", "wav", "m4a", "ogg"].map((x) => join(dir, "voz", `${e.id}.${x}`)).find(existsSync) || salir(`falta voz/${e.id}.mp3`);
-    const clave = sha(JSON.stringify([proveedor, VERSIONES.python["edge-tts"], guion.voz?.voz, guion.voz?.ritmo, dicho, origen && sha(String(duracion(origen)))]));
+    const clave = sha(JSON.stringify([proveedor, proveedor === "silencio" && 2, VERSIONES.python["edge-tts"], guion.voz?.voz, guion.voz?.ritmo, dicho, origen && sha(String(duracion(origen)))]));
     const mp3 = join(cache, `${e.id}-${clave}.mp3`), json = mp3.replace(/mp3$/, "json");
     escenas.push({ e, tokens, mp3: tokens.length ? mp3 : null, json, silencio: proveedor === "silencio" });
     if (!tokens.length || existsSync(json)) continue;
     escribir(join(cache, ".gitignore"), "*\n");
     if (proveedor === "silencio") {
       // no network, no voice: estimated word times, for CI and for trying layouts
-      const palabras = tokens.map((t, i) => ({ t: t.dicho, s: i * 0.38, e: i * 0.38 + 0.34 }));
+      // paced like the real voice: longer words take longer and punctuation pauses
+      let s = 0;
+      const palabras = tokens.map((t) => {
+        const w = { t: t.dicho, s: +s.toFixed(3), e: +(s + 0.12 + 0.065 * t.dicho.length).toFixed(3) };
+        s = w.e + (/[.?!]$/.test(t.dicho) ? 0.6 : /[,;:]$/.test(t.dicho) ? 0.3 : 0.02);
+        return w;
+      });
       ffmpeg("-f", "lavfi", "-i", "anullsrc=r=24000:cl=mono", "-t", String(palabras.at(-1).e + 0.1), mp3);
       escribir(json, JSON.stringify(palabras));
     } else {

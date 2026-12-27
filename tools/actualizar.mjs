@@ -120,10 +120,7 @@ if (aceptar) {
 }
 
 console.log(`actualizar: probando HyperFrames ${vieja} → ${nueva} (unos minutos)`);
-if (!referencia("vieja")) {
-  await pendiente("el catálogo ya falla con la versión actual", vieja);
-  fin("la versión actual ya falla el catálogo: ver ACTUALIZACION-PENDIENTE.md");
-}
+if (!referencia("vieja")) fin("el catálogo ya falla con la versión actual: arregla eso antes (npm run video -- borrador catalogo)");
 const originales = PINES.map((f) => [join(RAIZ, f), readFileSync(join(RAIZ, f))]);
 
 async function fallar(motivo) {
