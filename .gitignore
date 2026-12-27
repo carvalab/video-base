@@ -11,6 +11,11 @@ videos/*/storyboard/
 .hyperframes/
 __pycache__/
 *.log
+# your own videos, profile and material stay on your machine (git add -f to version one)
+videos/*/
+!videos/catalogo/
+assets/propios/
+PERFIL.md
 videos/catalogo/publicar.txt
 videos/catalogo/REVIEW.md
 videos/catalogo/STORYBOARD.md

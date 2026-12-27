@@ -72,7 +72,9 @@ function instalar(v) {
   return corre("npm", ["install", "--save-dev", "--save-exact", `hyperframes@${v}`, "--no-audit", "--no-fund"]);
 }
 function adoptar(como) {
-  git("commit", "-m", `chore: HyperFrames ${nueva}`, "--", ...PINES);
+  // a fresh clone may have no git identity, and an uncommitted pin would stop every later update
+  const guardar = ["commit", "-m", `chore: HyperFrames ${nueva}`, "--", ...PINES];
+  if (git(...guardar).status !== 0) git("-c", "user.name=video-base", "-c", "user.email=video-base@localhost", ...guardar);
   rmSync(NOTA, { force: true });
   fin(`adoptada ${nueva} (${como}), con sus skills. Novedades: https://github.com/heygen-com/hyperframes/releases`, { version: nueva, fallo: undefined });
 }

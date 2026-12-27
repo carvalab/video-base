@@ -43,7 +43,7 @@ if not silent and script:
     pcm = subprocess.run(["ffmpeg", "-v", "error", "-i", video, "-vn", "-ac", "1", "-ar", "16000", "-f", "f32le", "-"], capture_output=True).stdout
     import numpy as np
     model = WhisperModel("small", device="cpu", compute_type="int8")
-    segs, _ = model.transcribe(np.frombuffer(pcm, dtype=np.float32), language="es", word_timestamps=True, condition_on_previous_text=False)
+    segs, _ = model.transcribe(np.frombuffer(pcm, dtype=np.float32), language=tiempos.get("idioma", "es"), word_timestamps=True, condition_on_previous_text=False)
     heard = [(w.word, w.end) for s in segs for w in s.words]
     norm = lambda w: re.sub(r"[^a-z0-9]", "", unicodedata.normalize("NFKD", w.lower()))
     m = difflib.SequenceMatcher(None, [norm(w) for w, _ in script], [norm(w) for w, _ in heard], autojunk=False)

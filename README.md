@@ -14,6 +14,10 @@ Abre la carpeta con tu agente y pídele un video. Las instrucciones están en `A
 Necesita Node 22+, ffmpeg, git y [uv](https://docs.astral.sh/uv/). El render usa sola la GPU que funcione (probado con NVIDIA);
 si ninguna abre, usa la CPU.
 
+Es una base para cualquiera: la primera vez el agente te pregunta idioma, voz, plataformas y marca, y lo guarda en
+`PERFIL.md`. Tus videos y tu material quedan en tu máquina (git los ignora). Para traer mejoras de la base:
+`git pull --rebase && npm ci && npm run preparar`.
+
 ## Qué incluye
 
 - Pasos: spec → guion → storyboard → borrador → render → review.

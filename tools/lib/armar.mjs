@@ -92,7 +92,7 @@ export function armar(dir, guion, formato) {
   });
 
   const datos = {
-    total, formato: F,
+    total, formato: F, idioma: guion.idioma || "es",
     escenas: escenas.map(({ mp3, sonidos, original, voz, ...s }) => s),
     subtitulos: subtitulos(escenas, F.W > F.H ? 34 : 22),
   };
