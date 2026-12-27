@@ -15,7 +15,7 @@ __pycache__/
 videos/*/
 !videos/catalogo/
 assets/propios/
-PERFIL.md
+/PERFIL.md
 videos/catalogo/publicar.txt
 videos/catalogo/REVIEW.md
 videos/catalogo/STORYBOARD.md
