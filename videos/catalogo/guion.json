@@ -1,0 +1,37 @@
+{
+  "titulo": "Catálogo",
+  "voz": { "proveedor": "edge", "voz": "es-BO-SofiaNeural", "ritmo": "+4%" },
+  "musica": { "archivo": "assets/musica/red-moonlight.mp3", "desde": 13.4, "volumen": 0.34 },
+  "formatos": ["vertical", "horizontal"],
+  "escenas": [
+    { "id": "gancho", "tipo": "gancho", "voz": "¿Otro video aburrido? No.", "subtitulos": false, "cola": 0.7,
+      "props": { "pregunta": "¿OTRO VIDEO|ABURRIDO?", "respuesta": "NO.", "romperEn": "No", "fondo": "assets/img/illimani.jpg" } },
+    { "id": "mapa", "tipo": "mapa", "voz": "Desde el espacio, con imágenes satelitales reales, hasta La Paz.", "cola": 1.2, "transicion": "flash",
+      "props": { "desde": [-25, 5], "destino": [-68.1336, -16.4955], "zoom": [2.6, 14], "titulo": "LA PAZ", "subtitulo": "BOLIVIA", "tituloEn": "La" } },
+    { "id": "foto", "tipo": "foto", "voz": "Recorto el fondo, pongo palabras detrás y cambio la piel.", "cola": 1.2,
+      "props": { "foto": "assets/img/llama.jpg", "sujeto": "assets/img/llama-sujeto.png", "fondo": "assets/img/illimani.jpg", "palabra": "LLAMA", "recorteEn": "Recorto", "detrasEn": "pongo", "pielesEn": "cambio",
+        "etiquetas": [{ "t": "SIN PANTALLA VERDE" }, { "t": "TEXTO DETRÁS" }, { "t": "SHADERS" }],
+        "horizontal": { "foto": "assets/img/llama-ancha.jpg", "sujeto": "assets/img/llama-ancha-sujeto.png" } } },
+    { "id": "letras", "tipo": "letras", "voz": "Las letras obedecen. Saltan. Giran. Y se estiran.", "subtitulos": false, "cola": 1.0, "transicion": "barrido",
+      "props": { "palabras": [ { "t": "OBEDECEN", "efecto": "arma", "en": "obedecen" }, { "t": "SALTAN", "efecto": "salta", "en": "Saltan" }, { "t": "GIRAN", "efecto": "gira", "en": "Giran" }, { "t": "SE ESTIRAN", "efecto": "estira", "en": "estiran" } ] } },
+    { "id": "dato", "tipo": "dato", "voz": "En Bolivia viven más de {once millones trescientas mil|11.300.000} personas.", "cola": 1.0, "transicion": "corte",
+      "props": { "valor": 11365333, "etiqueta": "PERSONAS EN BOLIVIA", "en": "Bolivia", "fuente": "INE, Censo 2024",
+        "barras": [ { "n": "Santa Cruz", "v": 3122605 }, { "n": "La Paz", "v": 3030917 }, { "n": "Cochabamba", "v": 2016357 } ] } },
+    { "id": "variantes", "tipo": "variantes", "voz": "Con una sola plantilla salen nueve versiones distintas.", "cola": 1.0,
+      "props": { "titulo": "1 PLANTILLA", "items": [
+        { "titulo": "Santa Cruz", "dato": "3.122.605" }, { "titulo": "La Paz", "dato": "3.030.917" }, { "titulo": "Cochabamba", "dato": "2.016.357" },
+        { "titulo": "Potosí", "dato": "861.292" }, { "titulo": "Chuquisaca", "dato": "606.027" }, { "titulo": "Oruro", "dato": "571.471" },
+        { "titulo": "Tarija", "dato": "534.210" }, { "titulo": "Beni", "dato": "488.260" }, { "titulo": "Pando", "dato": "134.194" } ] } },
+    { "id": "codigo", "tipo": "codigo", "voz": "Todo es código. Cambio una línea, y el video cambia.", "cola": 0.8,
+      "props": { "titulo": "LA PAZ", "antes": "#ff4d2e", "despues": "#5ab0ff", "cambioEn": "Cambio", "listoEn": -1 } },
+    { "id": "telefono", "tipo": "telefono", "voz": "También muestro tu pantalla dentro de un teléfono en tres dimensiones.", "cola": 0.6, "transicion": "barrido",
+      "props": { "video": "assets/demo/illimani.mp4", "etiqueta": "3D", "en": "teléfono" } },
+    { "id": "muro", "tipo": "muro", "voz": "Pongo muchos videos a la vez, sin repetir ninguno.", "cola": 0.8,
+      "props": { "titulo": "MURO", "en": "videos", "videos": ["assets/demo/illimani.mp4", "assets/demo/mandelbrot.mp4", "assets/demo/llama.mp4", "assets/demo/vida.mp4", "assets/demo/degradado.mp4", "assets/demo/automata.mp4"] } },
+    { "id": "clip", "tipo": "clip", "voz": "Y material real, o una grabación de tu pantalla.", "cola": 0.7, "transicion": "flash",
+      "props": { "video": "assets/demo/llama.mp4", "etiqueta": "MATERIAL REAL", "en": "material", "horizontal": { "video": "assets/demo/llama-ancha.mp4" } } },
+    { "id": "cierre", "tipo": "cierre", "voz": "¿Qué quieres hacer ahora?", "subtitulos": false, "cola": 4.8,
+      "props": { "texto": "¿QUÉ QUIERES|HACER AHORA?", "accion": "ESCRIBE UN GUION", "fondo": "assets/img/illimani.jpg",
+        "creditos": ["Música: «Red Moonlight», Pokki DJ, CC BY 3.0", "Foto Illimani: Antonee Lens, CC BY 4.0", "Foto llama: gvillalobos13, CC0", "Voz sintética (Microsoft)"] } }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "titulo": "Mi video",
+  "voz": { "proveedor": "edge", "voz": "es-BO-SofiaNeural", "ritmo": "+4%" },
+  "musica": { "archivo": "assets/musica/red-moonlight.mp3", "desde": 13.4, "volumen": 0.34 },
+  "formatos": ["vertical", "horizontal"],
+  "escenas": [
+    { "id": "gancho", "tipo": "gancho", "voz": "¿Otro video aburrido? No.", "subtitulos": false, "cola": 0.7,
+      "props": { "pregunta": "¿OTRO VIDEO|ABURRIDO?", "respuesta": "NO.", "romperEn": "No" } },
+    { "id": "dato", "tipo": "dato", "voz": "En Bolivia viven más de {once millones trescientas mil|11.300.000} personas.",
+      "props": { "valor": 11365333, "etiqueta": "PERSONAS EN BOLIVIA", "en": "Bolivia", "fuente": "INE, Censo 2024" } },
+    { "id": "cierre", "tipo": "cierre", "voz": "¿Qué quieres ver después?", "subtitulos": false, "cola": 4.5,
+      "props": { "texto": "¿QUÉ QUIERES|VER DESPUÉS?", "accion": "COMÉNTALO", "creditos": ["Música: «Red Moonlight», Pokki DJ, CC BY 3.0", "Voz sintética (Microsoft)"] } }
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "hyperframes": "0.10.75",
+  "revisarCadaDias": 1,
+  "edadMinimaDias": 1,
+  "python_runtime": "3.13",
+  "python": { "edge-tts": "7.4.3", "faster-whisper": "1.2.1" }
+}

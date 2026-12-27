@@ -1,0 +1,16 @@
+node_modules/
+.agents/
+.claude/
+ACTUALIZACION-PENDIENTE.md
+.cache/
+assets/demo/
+assets/musica/
+videos/*/build/
+videos/*/out/
+videos/*/storyboard/
+.hyperframes/
+__pycache__/
+*.log
+videos/catalogo/publicar.txt
+videos/catalogo/REVIEW.md
+videos/catalogo/STORYBOARD.md
