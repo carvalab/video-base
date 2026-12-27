@@ -2,10 +2,10 @@
 // node tools/mapa.mjs salida.mp4 ancho alto segundos '{"desde":[lon,lat],"destino":[lon,lat],"zoom":[2.6,14]}'
 import puppeteer from "puppeteer-core";
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { RAIZ, HF, ffmpeg, entorno, hayNvidia } from "./lib/comun.mjs";
+import { RAIZ, HF, ffmpeg, entorno } from "./lib/comun.mjs";
 import "../motor/compartido.js";
 
 const [salida, W, H, dur, json] = process.argv.slice(2);
@@ -14,7 +14,7 @@ const TILES = "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imager
 const chrome = execFileSync(HF, ["browser", "path"], { env: entorno() }).toString().trim().split("\n").pop();
 const browser = await puppeteer.launch({
   executablePath: chrome, headless: true, env: entorno(),
-  args: ["--no-sandbox", "--ignore-gpu-blocklist", hayNvidia() ? "--use-angle=vulkan" : "--use-angle=swiftshader", "--enable-unsafe-swiftshader"],
+  args: ["--no-sandbox", "--ignore-gpu-blocklist", existsSync("/dev/dri") && !process.env.SIN_GPU ? "--use-angle=vulkan" : "--use-angle=swiftshader", "--enable-unsafe-swiftshader"],
 });
 const tmp = mkdtempSync(join(tmpdir(), "mapa-"));
 try {

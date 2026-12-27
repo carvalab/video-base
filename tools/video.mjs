@@ -50,12 +50,17 @@ function verificar(formato) {
 function render(formato, calidad, out) {
   const mp4 = join(dir, "out", `${nombre}-${formato}${calidad === "draft" ? "-borrador" : ""}.mp4`);
   mkdirSync(join(dir, "out"), { recursive: true });
-  const gpu = hayNvidia() ? ["--gpu", "--browser-gpu"] : [];
+  // --gpu picks whatever encoder opens (NVIDIA, AMD, Intel, Apple) and falls back to the CPU; the browser probes
+  // its own GPU, and on NVIDIA laptops it has to be forced
+  const gpu = process.env.SIN_GPU ? ["--no-browser-gpu"] : hayNvidia() ? ["--gpu", "--browser-gpu"] : ["--gpu"];
   const t0 = Date.now();
   correr(HF, ["render", out, "-q", calidad, ...gpu, "-o", mp4]);
-  console.log(`${mp4.replace(RAIZ + "/", "")}: ${((Date.now() - t0) / 1000).toFixed(0)} s de render${gpu.length ? " (GPU NVIDIA)" : " (CPU)"}`);
+  console.log(`${mp4.replace(RAIZ + "/", "")}: ${((Date.now() - t0) / 1000).toFixed(0)} s de render (codificado con ${codificador(mp4)})`);
   return mp4;
 }
+
+// what really encoded the file, read from the file itself
+const codificador = (mp4) => spawnSync("ffprobe", ["-v", "error", "-select_streams", "v", "-show_entries", "stream_tags=encoder", "-of", "csv=p=0", mp4], { encoding: "utf8" }).stdout.trim().split(" ").pop() || "?";
 
 // Cover frames and the text to paste when publishing: credits come from the licence list, so none is lost.
 function publicar(hechos) {

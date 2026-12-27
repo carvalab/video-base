@@ -11,7 +11,8 @@ Abre la carpeta con tu agente y pídele un video. Las instrucciones están en `A
     npm ci && npm run preparar
     npm run video -- borrador catalogo     # video de prueba con todo lo que sabe hacer
 
-Necesita Node 22+, ffmpeg, git y [uv](https://docs.astral.sh/uv/). Linux con GPU NVIDIA la usa sola; sin ella, CPU.
+Necesita Node 22+, ffmpeg, git y [uv](https://docs.astral.sh/uv/). El render usa sola la GPU que funcione (probado con NVIDIA);
+si ninguna abre, usa la CPU.
 
 ## Qué incluye
 
