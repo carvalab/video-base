@@ -7,6 +7,10 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+# a newer push replaces the run still in progress
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   catalogo:
     runs-on: ubuntu-24.04
@@ -27,6 +31,11 @@ jobs:
       - run: npm test
       - run: npm run preparar
       - run: npm run video -- borrador catalogo
+      # the video a new user gets from `nuevo` has to pass too
+      - run: |
+          mkdir -p videos/plantilla-ci && cp plantillas/SPEC.md plantillas/guion.json videos/plantilla-ci/
+          sed -i 's/<pendiente>/ci/g' videos/plantilla-ci/SPEC.md
+          npm run video -- borrador plantilla-ci
       - uses: actions/upload-artifact@v4
         if: always()
         with:
