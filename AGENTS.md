@@ -4,11 +4,29 @@ Videos cortos (9:16 y 16:9) hechos por un agente con HyperFrames. La persona no 
 escribes, renderizas y revisas; ella aprueba y publica. Esta base la usa gente distinta: no supongas su país,
 idioma, marca ni equipo.
 
+## Primero lo que ya da HyperFrames
+
+No reinventes la rueda. Antes de escribir un efecto, transición, rótulo, gráfico, mapa o maqueta:
+
+1. Busca en el catálogo de HyperFrames (unos 450 bloques y componentes; la búsqueda es en inglés) y en sus
+   skills:
+
+       npx hyperframes catalog --query "whip pan transition" --json
+       npx hyperframes add <nombre> --dir videos/<video>
+
+2. Si sirve, úsalo. El guion todavía no monta un item directamente: **adapta su código** como escena en
+   `motor/capacidades/`. La mayoría de bloques son 16:9 y traen texto en inglés; comprueba los dos formatos.
+3. Escribe algo propio solo si nada sirve, y anota en `SPEC.md` qué buscaste. Guía: `docs/TRAMPAS.md`.
+
+El catálogo no hay que mantenerlo: se refresca solo cada 24 h y `add` baja lo último del repo oficial. Lo ya
+bajado no cambia solo (así el video se puede volver a renderizar; `--force` lo rebaja). Si un item pide una
+versión más nueva: `npm run actualizar`. No instales skills de la comunidad sin leerlas: ejecutan comandos.
+
 ## Primera vez
 
     npm ci && npm run preparar
 
-- Necesita Node 22+, ffmpeg, git y uv. Si falta algo, di qué es y cómo instalarlo; sin permiso no uses `sudo`
+- Necesita Node 22.19+, ffmpeg, git y uv. Si falta algo, di qué es y cómo instalarlo; sin permiso no uses `sudo`
   ni instales nada global. Probado en Linux; macOS sin probar; en Windows usa WSL (sin probar).
 - Si no existe `PERFIL.md`, cópialo de `plantillas/PERFIL.md` y complétalo preguntando (máximo 2 preguntas por
   turno). Manda sobre los valores de las plantillas (voz, idioma, formatos). Cuando la persona diga «siempre» o
@@ -45,20 +63,6 @@ Sigue este orden y no saltes pasos.
 7. **Render**: `npm run video -- render <nombre>` (deja también portada y `publicar.txt`).
 8. **Review**: pide a un agente sin contexto que mire cuadros y marque lo que rompe la lectura o no encaja con lo
    que se dice (tabla en `references/review.md`). Completa `REVIEW.md` y `publicar.txt`. Di qué no verificaste.
-
-## Efectos nuevos y el registry
-
-Antes de escribir un efecto a mano, busca en el catálogo de HyperFrames (la búsqueda es en inglés):
-
-    npx hyperframes catalog --query "whip pan transition" --json
-    npx hyperframes add <nombre> --dir videos/<video>
-
-- No hay que mantenerlo: el catálogo se refresca solo cada 24 h y `add` baja lo último del repo oficial.
-- El guion no monta un item directamente: **adapta su código** como escena en `motor/capacidades/`. La mayoría
-  de bloques son 16:9 y traen texto en inglés; comprueba los dos formatos.
-- Lo ya bajado no cambia solo, así el video se puede volver a renderizar. `--force` lo rebaja y pisa cambios.
-- Si un item pide una versión más nueva y los chequeos fallan: `npm run actualizar`.
-- Para escenas propias: `docs/TRAMPAS.md`. No instales skills de la comunidad sin leerlas: ejecutan comandos.
 
 ## Actualizaciones
 

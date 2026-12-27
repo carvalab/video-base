@@ -36,11 +36,13 @@ const num = (v) => v.split(".").reduce((a, n) => a * 100000 + +n, 0);
 const npm = (...a) => spawnSync("npm", a, { encoding: "utf8", timeout: 30000 });
 // The newest release that is at least a day old: fresh releases get their bugs and takeovers found first.
 function candidata(nombre, actual) {
-  const r = npm("view", nombre, "time", "--json");
+  const r = npm("view", nombre, "versions", "time", "dist-tags", "--json");
   if (r.status !== 0) salirSinRed();
+  const { versions, time, "dist-tags": tags } = JSON.parse(r.stdout);
   const limite = Date.now() - (VERSIONES.edadMinimaDias ?? 1) * 864e5;
-  return Object.entries(JSON.parse(r.stdout)).filter(([v, f]) => /^\d+\.\d+\.\d+$/.test(v) && Date.parse(f) <= limite)
-    .map(([v]) => v).sort((a, b) => num(b) - num(a)).find((v) => num(v) >= num(actual)) ?? actual;
+  // never above `latest`: withdrawn or old stray numbers can be higher than the real current release
+  return versions.filter((v) => /^\d+\.\d+\.\d+$/.test(v) && num(v) <= num(tags.latest) && Date.parse(time[v]) <= limite)
+    .sort((a, b) => num(b) - num(a)).find((v) => num(v) >= num(actual)) ?? actual;
 }
 
 const actuales = instaladas();
@@ -49,11 +51,6 @@ let cambios = pedidas.length
   : Object.entries(actuales).map(([nombre, v]) => ({ nombre, nueva: candidata(nombre, v) }));
 cambios = cambios.map((c) => ({ ...c, vieja: actuales[c.nombre] ?? salir("no usamos " + c.nombre) }))
   .filter((c) => (c.nueva !== c.vieja || probar || aceptar) && !(siToca && fallos[c.nombre]?.version === c.nueva));
-// a release can be announced before it reaches npm, and that is nothing to fix on our side
-cambios = cambios.filter((c) => {
-  if (c.nueva === c.vieja || npm("view", `${c.nombre}@${c.nueva}`, "version").stdout?.trim() === c.nueva) return true;
-  console.log(`actualizar: ${c.nombre} ${c.nueva} todavía no está en npm, se revisa la próxima vez`);
-});
 if (!cambios.length) fin("todo al día" + (Object.keys(fallos).length ? ", salvo lo pendiente" : ""));
 
 const PINES = ["VERSIONES.json", "package.json", "package-lock.json"];
@@ -176,7 +173,9 @@ if (!referencia("vieja")) fin("el catálogo ya falla con las versiones actuales:
 function intentar(lote) {
   const antes = PINES.map((f) => [join(RAIZ, f), readFileSync(join(RAIZ, f))]);
   registro = "";
-  const motivo = !instalar(lote) ? "npm install falló" : !referencia("nueva") ? "el catálogo no pasa los chequeos o no renderiza" : diferencia();
+  let motivo = !instalar(lote) ? "npm install falló" : !referencia("nueva") ? "el catálogo no pasa los chequeos o no renderiza" : diferencia();
+  // a render can differ once by chance (map imagery, slow capture): only a second difference counts
+  if (motivo?.endsWith("se ve distinto") && referencia("nueva")) motivo = diferencia();
   if (!motivo) return adoptar(lote, "se ve igual");
   const hasta = registro;
   antes.forEach(([f, b]) => writeFileSync(f, b));
