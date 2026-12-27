@@ -42,6 +42,9 @@ if (!nueva) console.log("actualizar: sin conexión, se revisa la próxima vez"),
 if (!/^\d+\.\d+\.\d+$/.test(nueva)) salir("versión rara: " + nueva);
 if (nueva === vieja && !aceptar && !probar) fin(`${vieja} está al día`);
 if (siToca && nueva === estado.fallo) fin(`${nueva} ya se probó y no pasó; falta arreglarlo`);
+// a release can be announced before it reaches npm, and that is nothing to fix on our side
+if (nueva !== vieja && spawnSync("npm", ["view", `hyperframes@${nueva}`, "version"], { encoding: "utf8", timeout: 30000 }).stdout?.trim() !== nueva)
+  console.log(`actualizar: ${nueva} todavía no está en npm, se revisa la próxima vez`), process.exit(0);
 
 const PINES = ["VERSIONES.json", "package.json", "package-lock.json"];
 const git = (...a) => spawnSync("git", ["-C", RAIZ, ...a], { encoding: "utf8" });
