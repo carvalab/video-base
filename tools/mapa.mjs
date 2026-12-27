@@ -1,6 +1,7 @@
 // Bake a camera move over real imagery into an all-intra video (renders stay offline and repeatable).
 // node tools/mapa.mjs salida.mp4 ancho alto segundos '{"desde":[lon,lat],"destino":[lon,lat],"zoom":[2.6,14]}'
 import puppeteer from "puppeteer-core";
+import { buildSync } from "esbuild";
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -22,7 +23,12 @@ try {
   await page.setViewport({ width: +W, height: +H });
   await page.setContent(`<style>body{margin:0;background:#020308}#m{width:${W}px;height:${H}px}</style><div id="m"></div>`);
   await page.addStyleTag({ path: join(RAIZ, "node_modules/maplibre-gl/dist/maplibre-gl.css") });
-  await page.addScriptTag({ path: join(RAIZ, "node_modules/maplibre-gl/dist/maplibre-gl.js") });
+  // maplibre only ships ES modules: bundle it and its worker so they run inside this blank page
+  const empaquetar = (archivo, extra) => buildSync({
+    entryPoints: [join(RAIZ, "node_modules/maplibre-gl/dist", archivo)], bundle: true, minify: true, format: "iife", write: false, logLevel: "error", ...extra,
+  }).outputFiles[0].text;
+  await page.addScriptTag({ content: empaquetar("maplibre-gl.mjs", { globalName: "maplibregl" }) });
+  await page.evaluate((w) => maplibregl.setWorkerUrl(URL.createObjectURL(new Blob([w], { type: "text/javascript" }))), empaquetar("maplibre-gl-worker.mjs"));
   await page.evaluate(async (tiles, centro, zoom) => {
     window.mapa = new maplibregl.Map({
       container: "m", interactive: false, attributionControl: false, fadeDuration: 0,

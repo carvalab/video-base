@@ -62,7 +62,7 @@ Antes de escribir un efecto a mano, busca en el catálogo de HyperFrames (la bú
 
 ## Actualizaciones
 
-- **HyperFrames y sus skills**: solas, como mucho una vez al día, al crear un video. Si existe
+- **HyperFrames, sus skills y las librerías**: solas, como mucho una vez al día, al crear un video. Si existe
   `ACTUALIZACION-PENDIENTE.md`, **arréglalo antes del video**: la meta es usar la versión nueva, no quedarse.
 - **Mejoras de esta base**: `git pull --rebase && npm ci && npm run preparar`. Si chocan las versiones
   (`VERSIONES.json`, `package*.json`), deja la más nueva y corre `npm run video -- borrador catalogo`.

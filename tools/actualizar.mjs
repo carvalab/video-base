@@ -1,50 +1,60 @@
-// Keeps HyperFrames and its skills current with nobody maintaining anything. `video.mjs nuevo` calls it
-// with --si-toca: at most every `revisarCadaDias` days it looks for a newer release, renders the catalog
-// video with the current and the new one, and adopts the new one only if the frames match. The skills
-// follow by themselves: preparar downloads them from the tag of the pinned version.
-// When the new one does not pass, the old one keeps working and ACTUALIZACION-PENDIENTE.md tells the
-// agent what changed and how to fix our code so the new one can be adopted: the goal is never to stay back.
-// node tools/actualizar.mjs [versión] [--si-toca | --probar | --aceptar]
-//   --probar   install it and leave it installed even if it fails, to fix our code against it
-//   --aceptar  adopt it if the catalog passes, even if frames differ (you looked and it is fine or better)
+// Keeps HyperFrames, its skills and every library in package.json current with nobody maintaining
+// anything. `video.mjs nuevo` calls it with --si-toca: at most every `revisarCadaDias` days it looks for
+// newer releases, renders the catalog video before and after, and adopts only what looks the same: all
+// together first, one by one if that fails. The skills follow the pinned HyperFrames version (preparar).
+// What does not pass stays on the old version and ACTUALIZACION-PENDIENTE.md tells the agent what to fix
+// in our code so the new one can be adopted: the goal is never to stay back.
+// node tools/actualizar.mjs [paquete@versión…] [--si-toca | --probar | --aceptar]   (a bare version is HyperFrames)
+//   --probar   install and leave installed even if it fails, to fix our code against it
+//   --aceptar  adopt if the catalog passes, even if frames differ (you looked and it is fine or better)
 import { copyFileSync, mkdirSync, readFileSync, writeFileSync, existsSync, rmSync } from "node:fs";
 import { join } from "node:path";
-import { execFileSync, spawnSync } from "node:child_process";
+import { spawnSync } from "node:child_process";
 import { RAIZ, VERSIONES, leer, escribir, salir } from "./lib/comun.mjs";
 
-const args = process.argv.slice(2), pedida = args.find((a) => !a.startsWith("--"));
+const args = process.argv.slice(2), pedidas = args.filter((a) => !a.startsWith("--"));
 const [siToca, probar, aceptar] = ["--si-toca", "--probar", "--aceptar"].map((a) => args.includes(a));
 const NOTA = join(RAIZ, "ACTUALIZACION-PENDIENTE.md");
 const recordar = () => existsSync(NOTA) && console.log("\n⚠ Hay una actualización pendiente: lee ACTUALIZACION-PENDIENTE.md y arréglala.\n");
 const ESTADO = join(RAIZ, ".cache/revision.json");
 const estado = existsSync(ESTADO) ? leer(ESTADO) : {};
-const vieja = VERSIONES.hyperframes;
-const fin = (msg, extra = {}) => {
-  escribir(ESTADO, JSON.stringify({ ...estado, fecha: new Date().toISOString(), version: vieja, ultimo: msg, ...extra }, null, 2) + "\n");
+const fallos = estado.fallos ?? {};
+mkdirSync(join(RAIZ, ".cache/actualizar"), { recursive: true });
+const fin = (msg) => {
+  escribir(ESTADO, JSON.stringify({ fecha: new Date().toISOString(), ultimo: msg, fallos }, null, 2) + "\n");
   console.log("actualizar: " + msg);
   recordar();
   process.exit(0);
 };
+const salirSinRed = () => (console.log("actualizar: sin conexión, se revisa la próxima vez"), process.exit(0));
 
 if (siToca && estado.fecha && Date.now() - Date.parse(estado.fecha) < (VERSIONES.revisarCadaDias ?? 1) * 864e5) recordar(), process.exit(0);
 
-const num = (v) => v.split(".").reduce((a, n) => a * 10000 + +n, 0);
-// The newest release that is at least a few days old: fresh releases get their bugs and takeovers found first.
-function candidata() {
-  const r = spawnSync("npm", ["view", "hyperframes", "time", "--json"], { encoding: "utf8", timeout: 30000 });
-  if (r.status !== 0) return null;
+const PAQUETE = join(RAIZ, "package.json");
+const instaladas = () => { const p = leer(PAQUETE); return { ...p.dependencies, ...p.devDependencies }; };
+const num = (v) => v.split(".").reduce((a, n) => a * 100000 + +n, 0);
+const npm = (...a) => spawnSync("npm", a, { encoding: "utf8", timeout: 30000 });
+// The newest release that is at least a day old: fresh releases get their bugs and takeovers found first.
+function candidata(nombre, actual) {
+  const r = npm("view", nombre, "time", "--json");
+  if (r.status !== 0) salirSinRed();
   const limite = Date.now() - (VERSIONES.edadMinimaDias ?? 1) * 864e5;
   return Object.entries(JSON.parse(r.stdout)).filter(([v, f]) => /^\d+\.\d+\.\d+$/.test(v) && Date.parse(f) <= limite)
-    .map(([v]) => v).sort((a, b) => num(b) - num(a)).find((v) => num(v) >= num(vieja)) ?? vieja;
+    .map(([v]) => v).sort((a, b) => num(b) - num(a)).find((v) => num(v) >= num(actual)) ?? actual;
 }
-const nueva = pedida || candidata();
-if (!nueva) console.log("actualizar: sin conexión, se revisa la próxima vez"), process.exit(0);
-if (!/^\d+\.\d+\.\d+$/.test(nueva)) salir("versión rara: " + nueva);
-if (nueva === vieja && !aceptar && !probar) fin(`${vieja} está al día`);
-if (siToca && nueva === estado.fallo) fin(`${nueva} ya se probó y no pasó; falta arreglarlo`);
+
+const actuales = instaladas();
+let cambios = pedidas.length
+  ? pedidas.map((p) => { const [, nombre, v] = p.match(/^(?:(.+)@)?(\d+\.\d+\.\d+)$/) ?? salir("versión rara: " + p); return { nombre: nombre ?? "hyperframes", nueva: v }; })
+  : Object.entries(actuales).map(([nombre, v]) => ({ nombre, nueva: candidata(nombre, v) }));
+cambios = cambios.map((c) => ({ ...c, vieja: actuales[c.nombre] ?? salir("no usamos " + c.nombre) }))
+  .filter((c) => (c.nueva !== c.vieja || probar || aceptar) && !(siToca && fallos[c.nombre]?.version === c.nueva));
 // a release can be announced before it reaches npm, and that is nothing to fix on our side
-if (nueva !== vieja && spawnSync("npm", ["view", `hyperframes@${nueva}`, "version"], { encoding: "utf8", timeout: 30000 }).stdout?.trim() !== nueva)
-  console.log(`actualizar: ${nueva} todavía no está en npm, se revisa la próxima vez`), process.exit(0);
+cambios = cambios.filter((c) => {
+  if (c.nueva === c.vieja || npm("view", `${c.nombre}@${c.nueva}`, "version").stdout?.trim() === c.nueva) return true;
+  console.log(`actualizar: ${c.nombre} ${c.nueva} todavía no está en npm, se revisa la próxima vez`);
+});
+if (!cambios.length) fin("todo al día" + (Object.keys(fallos).length ? ", salvo lo pendiente" : ""));
 
 const PINES = ["VERSIONES.json", "package.json", "package-lock.json"];
 const git = (...a) => spawnSync("git", ["-C", RAIZ, ...a], { encoding: "utf8" });
@@ -60,97 +70,131 @@ const corre = (cmd, a) => {
 };
 const FORMATOS = ["vertical", "horizontal"];
 const tmp = join(RAIZ, ".cache/actualizar");
-mkdirSync(tmp, { recursive: true });
 function referencia(nombre) {
   if (!corre("node", ["tools/preparar.mjs"]) || !corre("node", ["tools/video.mjs", "borrador", "catalogo"])) return false;
   FORMATOS.forEach((f) => copyFileSync(join(RAIZ, `videos/catalogo/out/catalogo-${f}-borrador.mp4`), join(tmp, `${nombre}-${f}.mp4`)));
   return true;
 }
-const versiones = join(RAIZ, "VERSIONES.json");
-function instalar(v) {
-  writeFileSync(versiones, readFileSync(versiones, "utf8").replace(/"hyperframes": "[\d.]+"/, `"hyperframes": "${v}"`));
-  return corre("npm", ["install", "--save-dev", "--save-exact", `hyperframes@${v}`, "--no-audit", "--no-fund"]);
+function instalar(lote) {
+  const p = leer(PAQUETE);
+  for (const { nombre, nueva } of lote) {
+    for (const grupo of [p.dependencies, p.devDependencies]) if (grupo?.[nombre]) grupo[nombre] = nueva;
+    const v = join(RAIZ, "VERSIONES.json");
+    if (nombre === "hyperframes") writeFileSync(v, readFileSync(v, "utf8").replace(/"hyperframes": "[\d.]+"/, `"hyperframes": "${nueva}"`));
+  }
+  writeFileSync(PAQUETE, JSON.stringify(p, null, 2) + "\n");
+  return corre("npm", ["install", "--no-audit", "--no-fund"]);
 }
-function adoptar(como) {
+// null when the new drafts look like the old ones, otherwise what is different
+function diferencia() {
+  for (const f of FORMATOS) {
+    const stats = join(tmp, f + ".ssim");
+    const r = spawnSync("ffmpeg", ["-hide_banner", "-i", join(tmp, `vieja-${f}.mp4`), "-i", join(tmp, `nueva-${f}.mp4`), "-lavfi", `ssim=stats_file=${stats}`, "-f", "null", "-"]);
+    if (r.status !== 0) return "no pude comparar " + f;
+    const cuadros = readFileSync(stats, "utf8").trim().split("\n").map((l) => +l.match(/All:([\d.]+)/)[1]);
+    const peor = Math.min(...cuadros), media = cuadros.reduce((a, b) => a + b) / cuadros.length;
+    const texto = `${f}: parecido medio ${media.toFixed(4)}, peor cuadro ${peor.toFixed(4)} (n.º ${cuadros.indexOf(peor) + 1})`;
+    console.log(texto);
+    registro += "\n" + texto;
+    if (media < 0.99 || peor < 0.95) return `${f} se ve distinto`;
+  }
+  return null;
+}
+
+const nombres = (lote) => lote.map((c) => `${c.nombre} ${c.nueva}`).join(", ");
+function guardarVersiones(lote) {
   // a fresh clone may have no git identity, and an uncommitted pin would stop every later update
-  const guardar = ["commit", "-m", `chore: HyperFrames ${nueva}`, "--", ...PINES];
-  if (git(...guardar).status !== 0) git("-c", "user.name=video-base", "-c", "user.email=video-base@localhost", ...guardar);
-  rmSync(NOTA, { force: true });
-  fin(`adoptada ${nueva} (${como}), con sus skills. Novedades: https://github.com/heygen-com/hyperframes/releases`, { version: nueva, fallo: undefined });
+  const commit = ["commit", "-m", `chore: actualizar ${nombres(lote)}`, "--", ...PINES];
+  if (git(...commit).status !== 0) git("-c", "user.name=video-base", "-c", "user.email=video-base@localhost", ...commit);
 }
 
 // What changed, from the project's own release notes, so the agent can fix our code and use what is new.
-async function novedades(desde) {
+async function novedades({ nombre, vieja, nueva }) {
+  const repo = npm("view", nombre, "repository.url").stdout?.match(/github\.com[/:]([^/]+\/[^/.\s]+)/)?.[1];
+  if (!repo) return `https://www.npmjs.com/package/${nombre}?activeTab=versions`;
+  if (nombre !== "hyperframes") return `https://github.com/${repo}/releases`;
   try {
-    const r = await fetch("https://api.github.com/repos/heygen-com/hyperframes/releases?per_page=60", { signal: AbortSignal.timeout(20000) });
-    const entre = (await r.json()).filter((x) => { const v = x.tag_name.slice(1); return num(v) > num(desde) && num(v) <= num(nueva); });
-    return entre.map((x) => `### ${x.tag_name}\n${x.html_url}\n\n${(x.body || "").slice(0, 2500)}`).join("\n\n") || "(sin notas)";
+    const r = await fetch(`https://api.github.com/repos/${repo}/releases?per_page=60`, { signal: AbortSignal.timeout(20000) });
+    const entre = (await r.json()).filter((x) => { const v = x.tag_name.slice(1); return num(v) > num(vieja) && num(v) <= num(nueva); });
+    return entre.map((x) => `#### ${x.tag_name}\n${x.html_url}\n\n${(x.body || "").slice(0, 2500)}`).join("\n\n") || `https://github.com/${repo}/releases`;
   } catch {
-    return "No se pudieron bajar: https://github.com/heygen-com/hyperframes/releases";
+    return `https://github.com/${repo}/releases`;
   }
 }
-async function pendiente(motivo, desde) {
-  writeFileSync(NOTA, `# Actualización pendiente: HyperFrames ${desde} → ${nueva}
+function escribirNota() {
+  const lista = Object.entries(fallos);
+  if (!lista.length) return rmSync(NOTA, { force: true });
+  writeFileSync(NOTA, `# Actualización pendiente
 
-**Falló:** ${motivo}. Ahora está instalada la ${desde}, así que se pueden hacer videos.
-No la ignores: arregla nuestro código para usar la ${nueva} y sus mejoras. Volver atrás es solo temporal.
+Esto no pasó y sigue en la versión anterior, así que se pueden hacer videos. No lo ignores: arregla nuestro
+código para usar la versión nueva y sus mejoras. Volver atrás es solo temporal. Para cada una:
 
-1. Lee abajo qué cambió y el final del registro.
-2. \`npm run actualizar ${nueva} -- --probar\` la instala y la deja puesta.
+1. Lee qué cambió y el final de su registro.
+2. \`npm run actualizar <paquete>@<versión> -- --probar\` la instala y la deja puesta.
 3. Arregla \`motor/\` o \`tools/\` hasta que \`npm run video -- borrador catalogo\` pase.
 4. Compara .cache/actualizar/vieja-*.mp4 con videos/catalogo/out/*.mp4 mirando cuadros (ffmpeg).
-5. Si se ve igual o mejor: \`npm run actualizar ${nueva} -- --aceptar\`, y haz commit de tu arreglo.
+5. Si se ve igual o mejor: \`npm run actualizar <paquete>@<versión> -- --aceptar\`, y haz commit de tu arreglo.
 6. Si no se puede arreglar, díselo a la persona con el motivo.
 
-## Qué cambió
+${lista.map(([nombre, f]) => `## ${nombre} ${f.vieja} → ${f.version}
 
-${await novedades(desde)}
+**Falló:** ${f.motivo}.
 
-## Final del registro
+### Qué cambió
+
+${f.cambios}
+
+### Final del registro
 
 \`\`\`
-${registro.replace(/\x1b\[[\d;]*m/g, "").split("\n").filter((l) => l.trim() && !l.startsWith("[hyperframes]")).slice(-60).join("\n")}
+${f.registro}
 \`\`\`
-`);
+`).join("\n")}`);
 }
+const adoptar = (lote, como) => {
+  guardarVersiones(lote);
+  lote.forEach((c) => delete fallos[c.nombre]);
+  console.log(`actualizar: adoptado ${nombres(lote)} (${como})`);
+};
 
 if (probar) {
-  const ok = instalar(nueva) && referencia("nueva");
-  console.log(ok ? `actualizar: ${nueva} instalada y el catálogo pasa. Compara y usa --aceptar` : `actualizar: ${nueva} instalada; el catálogo falla: arréglalo`);
+  const ok = instalar(cambios) && referencia("nueva");
+  console.log(ok ? `actualizar: instalado ${nombres(cambios)} y el catálogo pasa. Compara y usa --aceptar` : `actualizar: instalado ${nombres(cambios)}; el catálogo falla: arréglalo`);
   process.exit(ok ? 0 : 1);
 }
 if (aceptar) {
-  if (!instalar(nueva) || !referencia("nueva")) salir(`el catálogo todavía no pasa con ${nueva}`);
-  adoptar("aceptada a mano");
+  if (!instalar(cambios) || !referencia("nueva")) salir(`el catálogo todavía no pasa con ${nombres(cambios)}`);
+  adoptar(cambios, "aceptado a mano");
+  escribirNota();
+  fin("listo");
 }
 
-console.log(`actualizar: probando HyperFrames ${vieja} → ${nueva} (unos minutos)`);
-if (!referencia("vieja")) fin("el catálogo ya falla con la versión actual: arregla eso antes (npm run video -- borrador catalogo)");
-const originales = PINES.map((f) => [join(RAIZ, f), readFileSync(join(RAIZ, f))]);
+console.log(`actualizar: probando ${nombres(cambios)} (unos minutos)`);
+if (!referencia("vieja")) fin("el catálogo ya falla con las versiones actuales: arregla eso antes (npm run video -- borrador catalogo)");
 
-async function fallar(motivo) {
+// installs a batch and keeps it if it passes; otherwise restores what was there and says why
+function intentar(lote) {
+  const antes = PINES.map((f) => [join(RAIZ, f), readFileSync(join(RAIZ, f))]);
+  registro = "";
+  const motivo = !instalar(lote) ? "npm install falló" : !referencia("nueva") ? "el catálogo no pasa los chequeos o no renderiza" : diferencia();
+  if (!motivo) return adoptar(lote, "se ve igual");
   const hasta = registro;
-  originales.forEach(([f, b]) => writeFileSync(f, b));
+  antes.forEach(([f, b]) => writeFileSync(f, b));
   corre("npm", ["ci", "--no-audit", "--no-fund"]);
   corre("node", ["tools/preparar.mjs"]);
   registro = hasta;
-  await pendiente(motivo, vieja);
-  fin(`${nueva} no pasó (${motivo}). Sigue ${vieja} mientras la arreglas`, { fallo: nueva });
+  return motivo;
 }
 
-if (!instalar(nueva)) await fallar("npm install falló");
-// preparar and video run as new processes, so they read the new pin
-if (!referencia("nueva")) await fallar("el catálogo no pasa los chequeos o no renderiza");
-
-for (const f of FORMATOS) {
-  const stats = join(tmp, f + ".ssim");
-  const r = spawnSync("ffmpeg", ["-hide_banner", "-i", join(tmp, `vieja-${f}.mp4`), "-i", join(tmp, `nueva-${f}.mp4`), "-lavfi", `ssim=stats_file=${stats}`, "-f", "null", "-"]);
-  if (r.status !== 0) await fallar("no pude comparar " + f);
-  const cuadros = readFileSync(stats, "utf8").trim().split("\n").map((l) => +l.match(/All:([\d.]+)/)[1]);
-  const peor = Math.min(...cuadros), media = cuadros.reduce((a, b) => a + b) / cuadros.length;
-  const texto = `${f}: parecido medio ${media.toFixed(4)}, peor cuadro ${peor.toFixed(4)} (n.º ${cuadros.indexOf(peor) + 1})`;
-  console.log(texto);
-  registro += "\n" + texto;
-  if (media < 0.99 || peor < 0.95) await fallar(`${f} se ve distinto`);
+let motivo = intentar(cambios);
+const sueltos = motivo && cambios.length > 1;
+for (const c of motivo ? cambios : []) {
+  if (sueltos) motivo = intentar([c]);
+  if (!motivo) continue;
+  fallos[c.nombre] = {
+    vieja: c.vieja, version: c.nueva, motivo, cambios: await novedades(c),
+    registro: registro.replace(/\x1b\[[\d;]*m/g, "").split("\n").filter((l) => l.trim() && !l.startsWith("[hyperframes]")).slice(-40).join("\n"),
+  };
 }
-adoptar(`se veía igual que ${vieja}`);
+escribirNota();
+fin(Object.keys(fallos).length ? `sin adoptar: ${Object.keys(fallos).join(", ")}; lo demás está al día` : "todo al día");

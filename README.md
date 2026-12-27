@@ -24,7 +24,7 @@ Es una base para cualquiera: la primera vez el agente te pregunta idioma, voz, p
 - Escenas: gancho, mapa satelital, foto con recorte, letras, dato, variantes, código, teléfono 3D, muro, clip, cierre.
 - Chequeos sacados de correcciones reales (`docs/CORRECCIONES.md`): zona segura, letra mínima, tiempo de lectura,
   pantallas vacías, sonidos a tiempo, volumen, voz entendible, licencias.
-- Se actualiza solo: una vez al día, al empezar un video, prueba la versión nueva de HyperFrames y sus skills.
+- Se actualiza solo: una vez al día, al empezar un video, prueba las versiones nuevas de HyperFrames, sus skills y las librerías.
 
 ## Antes de publicar un video
 

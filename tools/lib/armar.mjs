@@ -69,7 +69,9 @@ export function armar(dir, guion, formato) {
     if (s.tipo === "clip") props.imagen = IMAGEN.test(props.video), medios = etiqueta(s, 0, copiar(video(cache, ruta(dir, props.video), largo, F.W))), delete props.video;
     if (s.tipo === "muro") medios = props.videos.map((v, i) => etiqueta(s, i, copiar(video(cache, ruta(dir, v), largo, 480)))).join(""), delete props.videos;
     if (s.tipo === "mapa") {
-      const clave = sha(JSON.stringify([props.desde, props.destino, props.zoom, largo, formato]));
+      // the map library is part of the key: a new version has to draw the map again, or nothing would check it
+      const version = JSON.parse(readFileSync(join(nm, "maplibre-gl/package.json"), "utf8")).version;
+      const clave = sha(JSON.stringify([props.desde, props.destino, props.zoom, largo, formato, version]));
       const f = join(cache, `mapa-${clave}.mp4`);
       if (!existsSync(f)) correr("node", [join(RAIZ, "tools/mapa.mjs"), f, String(F.W), String(F.H), String(largo), JSON.stringify(props)]);
       medios = etiqueta(s, 0, copiar(f));

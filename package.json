@@ -4,7 +4,7 @@
   "type": "module",
   "license": "MIT",
   "engines": {
-    "node": ">=22"
+    "node": ">=22.19"
   },
   "devDependencies": {
     "@fontsource/anton": "6.0.0",
