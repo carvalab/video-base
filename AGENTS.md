@@ -14,8 +14,10 @@ No reinventes la rueda. Antes de escribir un efecto, transición, rótulo, gráf
        npx hyperframes catalog --query "whip pan transition" --json
        npx hyperframes add <nombre> --dir videos/<video>
 
-2. Si sirve, úsalo. El guion todavía no monta un item directamente: **adapta su código** como escena en
-   `motor/capacidades/`. La mayoría de bloques son 16:9 y traen texto en inglés; comprueba los dos formatos.
+2. Si sirve, **móntalo sin escribir código**: una escena `"tipo": "bloque", "props": { "item": "<nombre>" }`
+   (props en `docs/ESCENAS.md`). Prefiere los *components*: se adaptan a 9:16, 16:9 y a la duración de la escena.
+   Los *blocks* suelen ser de un solo formato, con duración fija y texto en inglés. Pon tu texto en `variables` y
+   mira los dos formatos; si no alcanza, adapta su código en `motor/capacidades/`.
 3. Escribe algo propio solo si nada sirve, y anota en `SPEC.md` qué buscaste. Guía: `docs/TRAMPAS.md`.
 
 El catálogo no hay que mantenerlo: se refresca solo cada 24 h y `add` baja lo último del repo oficial. Lo ya

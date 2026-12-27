@@ -18,3 +18,16 @@ Común a toda escena: `id`, `tipo`, `voz`, `cola` (silencio final, s), `transici
 | `telefono` | `video`, `etiqueta`, `en` |
 | `muro` | `videos` (todos distintos), `titulo`, `en` |
 | `cierre` | `texto` (`\|` parte líneas), `accion`, `fondo`, `creditos` [líneas] |
+| `bloque` | `item` (nombre del catálogo), `variables`, `caja` (`zona`, sin tapar subtítulos, o `pantalla`), `zoom`, `ajuste` (`contain`/`cover`), `en`, `fondo`, `recortar` |
+
+## `bloque`: cualquier item del catálogo de HyperFrames
+
+    { "id": "pedido", "tipo": "bloque", "voz": "Se lo pides a tu agente.",
+      "props": { "item": "typed-prompt", "caja": "pantalla", "variables": { "text": "Hazme un video" } } }
+
+- Se baja una vez a `videos/<video>/items/` y ahí se queda; puedes editar su HTML. Sus `variables` están en el
+  propio archivo (`data-composition-variables`).
+- Los *components* se adaptan al formato y a la duración. Muchos *blocks* duran 10-25 s fijos: si la escena es más
+  corta, el render se detiene en vez de cortarlos (`recortar: true` lo permite).
+- Texto pequeño: sube `zoom` (crece desde el centro). Mira los dos formatos.
+- Los fragmentos para pegar (sin línea de tiempo propia) no se pueden montar.

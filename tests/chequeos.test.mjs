@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, writeFileSync } from "node:fs";
+import { mkdtempSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import "../motor/compartido.js";
@@ -22,6 +22,21 @@ test("fuentes repetidas en el muro", () => assert.match(errores([gancho, escena(
 test("número sin fuente", () => assert.match(errores([gancho, escena({ id: "dos", tipo: "dato", props: {} })]), /sin "fuente"/));
 test("archivo sin licencia anotada", () => assert.match(errores([gancho, escena({ id: "dos", tipo: "clip", props: { video: "assets/img/ajena.jpg" } })]), /FUENTES/));
 test("voz demasiado rápida", () => assert.match(errores([gancho], 0.8), /palabras\/min/));
+
+// "bloque": an item with a fixed timeline longer than its scene would be cut halfway; a fragment cannot be mounted.
+function montarItem(html) {
+  const dir = mkdtempSync(join(tmp, "bloque-"));
+  mkdirSync(join(dir, "items/compositions"), { recursive: true });
+  writeFileSync(join(dir, "items/compositions/x.html"), html);
+  const codigo = `import { montar } from ${JSON.stringify(join(RAIZ, "tools/lib/bloque.mjs"))};
+    montar(${JSON.stringify(dir)}, ${JSON.stringify(dir)}, { id: "a", original: { item: "x" }, props: {} }, { W: 100, H: 100, zona: { x: 0, y: 0, w: 100, h: 100 } }, 4);`;
+  const r = spawnSync(process.execPath, ["--input-type=module", "-e", codigo], { encoding: "utf8" });
+  return r.status ? r.stderr : readFileSync(join(dir, "compositions/x--a.html"), "utf8");
+}
+test("item del catálogo más largo que la escena", () => assert.match(montarItem('<div data-composition-id="x" data-duration="19.3"></div><script>window.__timelines</script>'), /saldría cortado/));
+// HyperFrames hides an item after its own declared duration: in a longer scene it left a black gap.
+test("item del catálogo más corto dura lo que la escena", () => assert.match(montarItem('<div data-composition-id="x" data-duration="2"></div><script>window.__timelines</script>'), /data-duration="4"/));
+test("fragmento del catálogo que no se puede montar", () => assert.match(montarItem("<div></div>"), /fragmento/));
 
 function imagen(fuente) {
   const mp4 = join(tmp, "v.mp4"), t = join(tmp, "t.json");

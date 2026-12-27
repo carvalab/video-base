@@ -36,5 +36,5 @@ Es una base para cualquiera: la primera vez el agente te pregunta idioma, voz, p
 
 ## Licencias
 
-El código es MIT (`LICENSE`). Cada archivo de `assets/` tiene autor, licencia y página en `assets/FUENTES.json`.
+El código es MIT (`LICENSE`). Lo que el catálogo de HyperFrames deja en `videos/<video>/items/` es Apache 2.0; si un item trae fotos o logos, cámbialos por material con licencia anotada (el origen no siempre viene documentado). Cada archivo de `assets/` tiene autor, licencia y página en `assets/FUENTES.json`.
 La música, el mapa y las skills de HyperFrames no están en el repo: se descargan al preparar o al renderizar.

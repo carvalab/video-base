@@ -1,4 +1,5 @@
 // Scenes + format → a plain HyperFrames project in videos/<name>/build/<format>/.
+import { montar } from "./bloque.mjs";
 import { buildSync } from "esbuild";
 import { existsSync, copyFileSync, mkdirSync, rmSync, readdirSync, readFileSync } from "node:fs";
 import { join, extname } from "node:path";
@@ -93,6 +94,7 @@ export function armar(dir, guion, formato) {
     const cambiar = (o) => { for (const [k, v] of Object.entries(o)) if (typeof v === "string" && MEDIOS.test(v)) o[k] = copiar(ruta(dir, v)); else if (v && typeof v === "object") cambiar(v); };
     cambiar(props);
     s.props = props;
+    if (s.tipo === "bloque") medios = montar(dir, out, s, F, largo);
     return `  <div id="e-${s.id}" class="escena">${medios}</div>`;
   });
 

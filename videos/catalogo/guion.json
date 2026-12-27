@@ -6,6 +6,10 @@
   "escenas": [
     { "id": "gancho", "tipo": "gancho", "voz": "¿Otro video aburrido? No.", "subtitulos": false, "cola": 0.7,
       "props": { "pregunta": "¿OTRO VIDEO|ABURRIDO?", "respuesta": "NO.", "romperEn": "No", "fondo": "assets/img/illimani.jpg" } },
+    { "id": "pedido", "tipo": "bloque", "voz": "Se lo pides a tu agente, con tus palabras.", "cola": 0.8,
+      "props": { "item": "typed-prompt", "variables": { "text": "Hazme un video sobre La Paz" }, "vertical": { "zoom": 1.4 }, "horizontal": { "caja": "pantalla" } } },
+    { "id": "pasos", "tipo": "bloque", "voz": "Él escribe el plan, el guion, el borrador y la revisión.", "cola": 0.8, "transicion": "flash",
+      "props": { "item": "kinetic-type-swap", "caja": "pantalla", "zoom": 1.25, "variables": { "prefix": "", "options": "el plan,el guion,el borrador,la revisión", "cues": "1.3,1.95,2.55" } } },
     { "id": "mapa", "tipo": "mapa", "voz": "Desde el espacio, con imágenes satelitales reales, hasta La Paz.", "cola": 1.2, "transicion": "flash",
       "props": { "desde": [-25, 5], "destino": [-68.1336, -16.4955], "zoom": [2.6, 14], "titulo": "LA PAZ", "subtitulo": "BOLIVIA", "tituloEn": "La" } },
     { "id": "foto", "tipo": "foto", "voz": "Recorto el fondo, pongo palabras detrás y cambio la piel.", "cola": 1.2,
@@ -30,6 +34,8 @@
       "props": { "titulo": "MURO", "en": "videos", "videos": ["assets/demo/illimani.mp4", "assets/demo/mandelbrot.mp4", "assets/demo/llama.mp4", "assets/demo/vida.mp4", "assets/demo/degradado.mp4", "assets/demo/automata.mp4"] } },
     { "id": "clip", "tipo": "clip", "voz": "Y material real, o una grabación de tu pantalla.", "cola": 0.7, "transicion": "flash",
       "props": { "video": "assets/demo/llama.mp4", "etiqueta": "MATERIAL REAL", "en": "material", "horizontal": { "video": "assets/demo/llama-ancha.mp4" } } },
+    { "id": "avisos", "tipo": "bloque", "voz": "Al final te avisa, y tú apruebas antes de publicar.", "cola": 1.0, "transicion": "flash",
+      "props": { "item": "notification-stack", "zoom": 1.5, "vertical": { "zoom": 2 }, "variables": { "cues": "0.1,1.0,1.9", "titles": "Borrador listo,Chequeos aprobados,Falta tu OK", "bodies": "Vertical y horizontal,Texto y audio revisados,Míralo antes de publicar" } } },
     { "id": "cierre", "tipo": "cierre", "voz": "¿Qué quieres hacer ahora?", "subtitulos": false, "cola": 6,
       "props": { "texto": "¿QUÉ QUIERES|HACER AHORA?", "accion": "ESCRIBE UN GUION", "fondo": "assets/img/illimani.jpg",
         "creditos": ["Música: «Red Moonlight», Pokki DJ, CC BY 3.0", "Foto Illimani: Antonee Lens, CC BY 4.0", "Foto llama: gvillalobos13, CC0", "Voz sintética (Microsoft)"] } }
